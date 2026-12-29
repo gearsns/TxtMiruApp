@@ -60,17 +60,20 @@ export class TxtMiruLocalFile extends ModalBase {
     }
 
     private processFiles(files: ExtendedFile[]): void {
-        const isNarouMode = this.getEl<HTMLInputElement>("narou").checked;
-        const { index_url, url_list, caches } = buildCaches(isNarouMode, files);
-        if (url_list.length === 0) {
-            this.showMessage("対象ファイルが見つかりませんでした。");
-            return;
+        const selectedRadio = this.root.querySelector('input[name="type"]:checked') as HTMLInputElement | null;
+        if (selectedRadio) {
+            const formatValue = selectedRadio.value as NonNullable<TxtMiruItem['formatType']>;
+            const { index_url, url_list, caches } = buildCaches(formatValue, files);
+            if (url_list.length === 0) {
+                this.showMessage("対象ファイルが見つかりませんでした。");
+                return;
+            }
+            if (url_list.length > 1) {
+                caches.push(...generateIndex(url_list, index_url));
+            }
+            this.onSave?.(index_url, caches);
+            this.hide();
         }
-        if (url_list.length > 1) {
-            caches.push(...generateIndex(url_list, index_url));
-        }
-        this.onSave?.(index_url, caches);
-        this.hide();
     }
 }
 

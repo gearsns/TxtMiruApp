@@ -17,3 +17,5 @@ export const USER_ID = "UserID";
 export const OVER18 = "over18";
 export const FAVORITE_SORT_COLUMN = "favorite-sort-column";
 export const FAVORITE_SORT_COLUMN_ORDER = "favorite-sort-column-order";
+
+export const FAVORITE_OPEN_FOLDER = "favorite-open-folder";

@@ -1,5 +1,6 @@
 export { }
 declare global {
+    export type FormatType = "html" | "narou" | "aozora" | "pixiv";
     interface TxtMiruItem {
         url: string;
         title?: string;
@@ -19,8 +20,7 @@ declare global {
         zipEntry?: any; // JSZip.JSZipObject;
         file?: File;
         zip?: boolean;
-        narou?: boolean;
-        aozora?: boolean;
+        formatType?: FormatType;
         //[key: string]: any;
     }
 

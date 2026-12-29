@@ -1,5 +1,5 @@
 import { EpisodeAction, convertAbsoluteURL } from "@shared";
-const UI = {
+const DOMUI = {
     CUR_PAGE: "TxtMiruCurPage",
     PREV_PAGE: "TxtMiruPrevPage",
     NEXT_PAGE: "TxtMiruNextPage",
@@ -58,10 +58,10 @@ const setItemEpisodeElement = (id: EpisodeAction, el_a: HTMLAnchorElement, item:
     setItemEpisodeText(id, el_a.href, el_a.textContent || "", item);
 
 export const checkForcePager = (doc: Document, item: TxtMiruItem) => {
-    const elTxtMiruCurPage = doc.getElementById(UI.CUR_PAGE);
-    const elTxtMiruPrevPage = doc.getElementById(UI.PREV_PAGE) as HTMLAnchorElement | null;
-    const elTxtMiruTocPage = doc.getElementById(UI.TOC_PAGE) as HTMLAnchorElement | null;
-    const elTxtMiruNextPage = doc.getElementById(UI.NEXT_PAGE) as HTMLAnchorElement | null;
+    const elTxtMiruCurPage = doc.getElementById(DOMUI.CUR_PAGE);
+    const elTxtMiruPrevPage = doc.getElementById(DOMUI.PREV_PAGE) as HTMLAnchorElement | null;
+    const elTxtMiruTocPage = doc.getElementById(DOMUI.TOC_PAGE) as HTMLAnchorElement | null;
+    const elTxtMiruNextPage = doc.getElementById(DOMUI.NEXT_PAGE) as HTMLAnchorElement | null;
 
     if (elTxtMiruCurPage) {
         item.page_no = elTxtMiruCurPage.getAttribute("page_no");

@@ -25,6 +25,7 @@ body {
   -webkit-text-size-adjust: 100%;
   font-variant-east-asian: jis78;
   min-height: 100%;
+  background: var(--background);
 }
 
 html {
@@ -80,6 +81,27 @@ https://github.com/klmkyo/ios-safari-restore-meta-theme-color
   display: none;
 }
 
+/*
+#TxtMiruMenu {
+  view-transition-name: ui-controls;
+}
+  */
+/* ツールバーは動かさず、旧スナップショットは出さない */
+/*
+::view-transition-group(ui-controls) {
+  animation: none;
+}
+
+::view-transition-old(ui-controls) {
+  display: none;
+}
+
+::view-transition-new(ui-controls) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+  */
+
 main {
   &.TxtMiru {
     position: fixed;
@@ -132,6 +154,114 @@ main {
   }
 }
 
+/* ===== ここから View Transitions（組み込み用ブロック） ===== */
+:root {
+  --vt-duration: 500ms;
+}
+
+:root {
+  --vt-bar-top: calc(env(safe-area-inset-top, 0px) + 2.25rem);
+  --vt-bar-bottom: 0px;
+  --vt-dim: .7;
+}
+
+html:has(main.bottom_menu) {
+  --vt-bar-top: 0px;
+  --vt-bar-bottom: max(2.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem));
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(chat-stage) {
+  animation-duration: var(--vt-duration, 420ms);
+}
+
+::view-transition-old(chat-stage) {
+  animation-duration: var(--vt-duration, 420ms);
+  animation-timing-function: cubic-bezier(.25, 1, .5, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+
+html[data-turn]::view-transition-old(root) {
+  clip-path: inset(0 0 calc(100% - var(--vt-bar-top)) 0);
+}
+
+html:has(main.bottom_menu)[data-turn]::view-transition-old(root) {
+  clip-path: inset(calc(100% - var(--vt-bar-bottom)) 0 0 0);
+}
+
+html[data-turn]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  clip-path: inset(var(--vt-bar-top) -60px var(--vt-bar-bottom) -60px);
+}
+
+/* 次ページ：旧ページは動かず暗くなり、新ページが左からスライドイン */
+html[data-turn="next"]::view-transition-group(chat-stage) {
+  z-index: 1;
+}
+
+html[data-turn="next"]::view-transition-group(root) {
+  z-index: 2;
+}
+
+html[data-turn="next"]::view-transition-old(chat-stage) {
+  animation-name: dimOld;
+}
+
+html[data-turn="next"]::view-transition-new(root) {
+  animation: coverFromLeft var(--vt-duration, 420ms) cubic-bezier(.25, 1, .5, 1) both;
+  box-shadow: 14px 0 28px rgba(0, 0, 0, .45);
+}
+
+/* 前ページ：いまのページが左へ去り、下の前ページが暗→明 */
+html[data-turn="prev"]::view-transition-old(chat-stage) {
+  animation-name: leaveToLeft;
+  z-index: 2;
+  box-shadow: 14px 0 28px rgba(0, 0, 0, .45);
+  clip-path: inset(var(--vt-bar-top) -60px 0 -60px);
+}
+
+html[data-turn="prev"]::view-transition-new(root) {
+  animation: brightenIn var(--vt-duration, 420ms) cubic-bezier(.25, 1, .5, 1) both;
+}
+
+@keyframes coverFromLeft {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes dimOld {
+  to {
+    filter: brightness(var(--vt-dim));
+  }
+}
+
+@keyframes leaveToLeft {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes brightenIn {
+  from {
+    filter: brightness(var(--vt-dim));
+  }
+
+  to {
+    filter: none;
+  }
+}
+
+/* ===== ここまで ===== */
 
 #contents {
   position: relative;
@@ -558,7 +688,8 @@ p {
     text-decoration: none;
   }
 
-  .p-novel__text--afterword, .l-foot-contents {
+  .p-novel__text--afterword,
+  .l-foot-contents {
     border: 1px solid var(--text-color);
     margin: 0 1rem;
     padding: 0.5rem;

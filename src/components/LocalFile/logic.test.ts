@@ -34,24 +34,24 @@ describe('fileUtils Tests', () => {
                 { name: 'test.txt', fullpath: 'folder/test.txt' } as any
             ];
 
-            const result = buildCaches(true, mockFiles); // isNarou = true
+            const result = buildCaches("narou", mockFiles); // isNarou = true
 
             expect(result.index_url).toBe('txtmiru://localfile/fixed-uuid');
-            expect(result.url_list[0].cache.narou).toBe(true);
+            expect(result.url_list[0].cache.formatType).toBe("narou");
             expect(result.url_list[0].name).toBe('folder/test.txt');
         });
 
         it('zipファイルの場合、zipフラグが立つこと', () => {
             const mockFiles = [{ name: 'book.zip' } as any];
-            const result = buildCaches(false, mockFiles);
+            const result = buildCaches("aozora", mockFiles);
 
             expect(result.url_list[0].cache.zip).toBe(true);
-            expect(result.url_list[0].cache.aozora).toBe(true); // isNarou = false
+            expect(result.url_list[0].cache.formatType).toBe("aozra"); // isNarou = false
         });
 
         it('画像ファイルはurl_listではなくcachesに直接入ること', () => {
             const mockFiles = [{ name: 'image.jpg' } as any];
-            const result = buildCaches(true, mockFiles);
+            const result = buildCaches("narou", mockFiles);
 
             expect(result.url_list.length).toBe(0);
             expect(result.caches.length).toBe(1);

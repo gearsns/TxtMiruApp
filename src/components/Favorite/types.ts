@@ -8,6 +8,7 @@ export interface FavoriteItem {
     cur_page?: number;
     max_page?: number;
     source?: string;
+    folder?: string;
 }
 
 export interface UpdateTarget {
@@ -16,5 +17,6 @@ export interface UpdateTarget {
     id: string;
     hasSource: boolean,
     title: string;
+    closed: boolean;
     element: Element;
 }

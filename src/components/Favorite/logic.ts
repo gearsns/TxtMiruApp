@@ -48,8 +48,12 @@ const makeLastRow = (content: string, order: number = -1) => {
     return `<div class="grid_row" style="--order: ${order}"><div class="grid_marged_cell">${content}</div></div>`;
 }
 
-export const buildTrList = (list: FavoriteItem[]): string => {
-    return list.map((item, index) => {
+export const folderOf = (item: FavoriteItem) => String(item.folder ?? "").trim();
+export const folderNames = (list: FavoriteItem[]) =>
+    [...new Set(list.map(folderOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ja"));
+const isUpdated = (item: FavoriteItem) => item.max_page !== -1 && Number(item.cur_page) < Number(item.max_page);
+
+const buildRow = (item: FavoriteItem, index: number, order: number, rowClass: string = ""): string => {
         const site = TxtMiruSiteManager.FindSite(item.url);
         const site_name = site?.Name() ?? "";
         const [maxPage, curPage] = item.max_page === -1
@@ -62,25 +66,47 @@ export const buildTrList = (list: FavoriteItem[]): string => {
         const name = escapeHtml(item.name ?? "");
         const author = escapeHtml(item.author ?? "");
 
-        return `<div class="grid_row" style="--order: ${-index}" item_id="${item.id}" url="${item.url}" cur_url="${item.cur_url}" source="${item.source || ''}">` +
+        return `<div class="grid_row${rowClass}" style="--order: ${order}" item_id="${item.id}" url="${item.url}" cur_url="${item.cur_url}" source="${item.source || ''}">` +
             `<div class="grid_td${add_class}">${add_text}</div>` +
             `<div class="grid_td">${index + 1}<div class="check"></div></div>` +
-            `<div class="grid_td"><div class="top">${curPage}</div><div>${maxPage}</div></div>` +
+            `<div class="grid_td"><div class="top">${String(curPage ?? "") || "&nbsp;"}</div><div>${maxPage}</div></div>` +
             `<div class="grid_td"><span class="novel_title">${name}</span><span class="author">${author}</span></div>` +
             `<div class="grid_td">${site_name}${source_info}</div>` + 
             `</div>`;
-    }).join("")
-     + makeLastRow("", -list.length);
 }
 
-export const makeTBody = (list: FavoriteItem[], column: string, order: string): string => {
+export const buildTrList = (list: FavoriteItem[]): string =>
+    list.map((item, index) => buildRow(item, index, -index)).join("")
+    + makeLastRow("", -list.length);
+
+/** フォルダごとに見出しを付ける。閉じたフォルダの行は非表示で出力する */
+const buildFolderList = (list: FavoriteItem[], openFolder: string | undefined): string => {
+    const names = folderNames(list);
+    if (list.some(i => !folderOf(i))) names.push("");
+    const open = openFolder === undefined ? names[0] : openFolder;
+    let order = 0;
+    const html = names.map(name => {
+        const items = list.filter(i => folderOf(i) === name);
+        const isOpen = name === open;
+        const count = items.filter(isUpdated).length;
+        const label = escapeHtml(name || "未分類");
+        return `<button class="grid_folder${isOpen ? " open" : ""}" style="--order: ${order--}" data-folder="${escapeHtml(name)}" aria-expanded="${isOpen}">` +
+            `<span>${isOpen ? "▼" : "◀"} ${label}（<span class="tcy">${items.length}</span>）</span>` +
+            (count ? `<span class="folder_new">新着 <span class="tcy">${count}</span></span>` : "") +
+            `</button>` +
+            items.map((item, index) => buildRow(item, index, order--, isOpen ? "" : " closed")).join("");
+    }).join("");
+    return html + makeLastRow("", order);
+}
+
+export const makeTBody = (list: FavoriteItem[], column: string, order: string, openFolder?: string): string => {
     if (!list || list.length === 0) {
         return makeLastRow(`お気に入りが登録されていません。`);
     }
     const dir = (column === order) ? 1 : -1;
     try {
         sortList(list, column, dir);
-        return buildTrList(list);
+        return folderNames(list).length > 0 ? buildFolderList(list, openFolder) : buildTrList(list);
     } catch (e) {
         return makeLastRow(`エラーが発生しました。`);
     }
@@ -105,7 +131,7 @@ export const addSite = async (
     const item = await db.getFavoriteByUrl(page.index_url, 0, "", fetchOption);
     if (item.length > 0) {
         if ((item[0].cur_page ?? 0) < page.page_no) {
-            await db.setFavorite(item[0].id ?? 0, { cur_page: page.page_no, cur_url: url }, fetchOption);
+            await db.setFavorite(item[0].id ?? 0, { cur_page: page.page_no, cur_url: url });
             return { result: true };
         }
         return { result: false, error: `${url}<br>は既に登録されています。` };
@@ -114,10 +140,11 @@ export const addSite = async (
     if (!info?.[0]?.name) {
         return { result: false, error: `ページ情報の取得に失敗しました。<br>${url}` };
     }
-    await db.addFavorite(info[0].name, info[0].author, page.index_url, page.url, page.page_no, info[0].max_page, fetchOption);
+    await db.addFavorite(info[0].name, info[0].author, page.index_url, page.url, page.page_no, info[0].max_page);
     return { result: true };
 }
 
+/** 選択があれば選択した作品、なければ開いているフォルダの作品（フォルダがなければ全部） */
 export const getUpdateTargets = (rows: NodeListOf<Element>): UpdateTarget[] => {
     const all = Array.from(rows).map(tr => ({
         url: tr.getAttribute("url"),
@@ -125,10 +152,11 @@ export const getUpdateTargets = (rows: NodeListOf<Element>): UpdateTarget[] => {
         hasSource: !!tr.getAttribute("source"),
         id: String(tr.getAttribute("item_id") ?? 0),
         title: (tr.getElementsByClassName("novel_title")[0] as HTMLElement)?.textContent || "",
+        closed: tr.classList.contains("closed"),
         element: tr,
     })).filter((item): item is UpdateTarget => !!item.url);
     const hasAnySelected = all.some(i => i.selected);
-    const clearTargets = all.filter(i => !i.hasSource);
+    const clearTargets = all.filter(i => !i.hasSource && !i.closed);
     const selectedTargets = all.filter(i => i.selected && !i.hasSource);
     if (hasAnySelected) {
         return selectedTargets;
@@ -145,9 +173,6 @@ export const performUpdateLogic = async (
     onProgress: (url: string) => string | undefined,
     onItemSuccess: (siteInfo: SitePluginInfo) => void
 ) => {
-    const fetchOption: RequestInit = loading.signal
-        ? { signal: loading.signal }
-        : {};
     for (const site of TxtMiruSiteManager.SiteList) {
         if (loading.signal?.aborted) break;
 
@@ -164,7 +189,7 @@ export const performUpdateLogic = async (
             if (loading.signal?.aborted) break;
             const id = urlToId.get(result.url);
             if (id) {
-                await db.setFavorite(Number(id), result, fetchOption);
+                await db.setFavorite(Number(id), result);
             }
             onItemSuccess(result);
         }

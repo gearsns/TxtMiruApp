@@ -1,7 +1,7 @@
 {
   "name": "txtmiruapp",
   "private": true,
-  "version": "1.1.11",
+  "version": "1.2.0",
   "type": "module",
   "description": "TxtMiru Appは、小説を縦書きで読むことができるアプリです。iPhone、iPad、Androidなどのスマートフォンやタブレット環境でも縦書きで小説を楽しめます",
   "appConfig": {
@@ -12,16 +12,19 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "vitest --project=node-unit"
+    "test": "vitest --project=node-unit",
+    "screenshots": "playwright test -c playwright.screenshots.config.ts"
   },
   "devDependencies": {
     "@jridgewell/sourcemap-codec": "^1.5.5",
+    "@playwright/test": "^1.59.1",
     "@types/encoding-japanese": "^2.2.1",
     "@types/node": "^25.5.2",
     "@vitest/browser-playwright": "^4.1.3",
     "fake-indexeddb": "^6.2.5",
     "glob": "^13.0.6",
     "jsdom": "^29.0.2",
+    "marked": "18.4.1",
     "path": "^0.12.7",
     "playwright": "^1.59.1",
     "rollup-plugin-license": "^3.7.1",

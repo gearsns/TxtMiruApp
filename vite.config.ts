@@ -5,6 +5,7 @@ import pkg from './package.json'
 import path from 'path';
 import { playwright } from '@vitest/browser-playwright'
 import license from 'rollup-plugin-license';
+import { manual } from './scripts/manual-plugin';
 
 const formattedDate = () => {
   const now = new Date();
@@ -22,6 +23,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     plugins: [
+      manual(),
       license({
       thirdParty: {
         output: {

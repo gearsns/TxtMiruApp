@@ -48,6 +48,5 @@ TxtMiruSiteManager.AddSite(new TxtMiruWebCacheSite());
 import { TxtMiruIndexSite } from './sites/TxtMiruIndexSite'
 TxtMiruSiteManager.AddSite(new TxtMiruIndexSite());
 
-
-
-
+import { TxtMiruManualSite } from './sites/TxtMiruManualSite'
+TxtMiruSiteManager.AddSite(new TxtMiruManualSite());

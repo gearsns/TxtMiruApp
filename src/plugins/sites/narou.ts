@@ -117,6 +117,7 @@ export class Narou extends TxtMiruSitePlugin {
         return null;
     }
     Name = () => "小説家になろう";
+    EpisodeUrl = (indexUrl: string, pageNo: number) => `${Shared.appendSlash(indexUrl)}${pageNo}/`;
 }
 
 /** @deprecated テスト専用。他ファイルで使用禁止。 */

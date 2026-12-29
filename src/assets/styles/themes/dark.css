@@ -9,3 +9,4 @@ body.dark {
   --link-color: rgb(123, 147, 255);/*rgb(45, 56, 100);*/
   --pager-link-color: #3c454e;
 }
+:root:has(body.dark) { --background: #303030; }

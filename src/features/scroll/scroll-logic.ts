@@ -103,8 +103,27 @@ export const performPageScroll = (
     mainEl: HTMLElement,
     effectEl: HTMLElement,
     delta: number,
-    useAnimation: boolean
+    useAnimation: boolean | "cover"
 ) => {
+    const canVT = useAnimation === "cover" && !!document.startViewTransition
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (canVT) {
+        // カード重ね合わせ。従来のフェード演出は出さない
+        effectEl.style.display = "none";
+        document.documentElement.dataset.turn = delta < 0 ? "next" : "prev";
+
+        mainEl.style.setProperty("view-transition-name", "chat-stage");
+        const vt = document.startViewTransition(() => {
+            // 新状態では名前を外す → 新ページは root の一部として普通に描画される
+            mainEl.style.setProperty("view-transition-name", "none");
+            mainEl.scrollBy({ left: delta, behavior: "instant" as ScrollBehavior });
+        });
+        vt.finished.finally(() => {
+            mainEl.style.removeProperty("view-transition-name");
+            delete document.documentElement.dataset.turn;
+        });
+        return;
+    }
     // 1. エフェクトの配置（スクロール先への座標計算をここに封じ込める）
     if (useAnimation) {
         effectEl.style.display = "block";

@@ -10,4 +10,6 @@ export class TxtMiruSitePlugin {
     GetInfo = async (txtMiru: TxtMiru, url: string | string[], callback: ((urls: string[]) => void) | null = null): Promise<SitePluginInfo[] | null> => null;
     GetPageNo = async (txtMiru: TxtMiru, url: string): Promise<{ url: string, page_no: number, index_url: string } | null> => null;
     Name = (): string => "";
+    /** 話のURLが連番で作れるサイトだけ実装する */
+    EpisodeUrl?: (indexUrl: string, pageNo: number) => string;
 }

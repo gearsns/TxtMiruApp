@@ -49,13 +49,12 @@ const TEXT_TYPES = new Set(['htm', 'html', 'xhtml', 'txt', 'zip', 'epub']);
 const IMAGE_TYPES = new Set(['jpg', 'jpeg', 'png', 'gif']);
 
 export const buildCaches = (
-    isNarou: boolean, files: ExtendedFile[]
+    format: FormatType, files: ExtendedFile[]
 ): { index_url: string, caches: TxtMiruItem[], url_list: { url: string; cache: TxtMiruItem; name: string }[] } => {
     const url_list: { url: string; cache: TxtMiruItem; name: string }[] = [];
 
     const id = crypto.randomUUID();
     const index_url = `txtmiru://localfile/${id}`;
-    const format = isNarou ? "narou" : "aozora";
 
     const caches: TxtMiruItem[] = [];
     for (const item of files) {
@@ -66,10 +65,10 @@ export const buildCaches = (
         if (TEXT_TYPES.has(ext)) {
             const cache: TxtMiruItem = { url, file: item };
             if (ext === 'txt') {
-                cache[format] = true;
+                cache.formatType = format;
             } else if (ext === 'zip' || ext === 'epub') {
                 cache.zip = true;
-                cache[format] = true;
+                cache.formatType = format;
             }
             url_list.push({ url, cache, name: fileName });
         } else if (IMAGE_TYPES.has(ext)) {
@@ -112,6 +111,7 @@ export const generateIndex = (
     ];
     let preFolder = "";
 
+    let prevUrl = index_url;
     const caches: TxtMiruItem[] = [];
     for (const item of url_list) {
         const name = item.name;
@@ -125,7 +125,14 @@ export const generateIndex = (
             }
             preFolder = folderPath;
         }
-        htmlArr.push(`<dl class="novel_sublist2"><dd class="subtitle"><a href='${item.url.replace(/^txtmiru:\/\/localfile\//, '')}'>${escapeHtml(displayName)}</a></dd></dl>`);
+        const curUrl = item.url;
+        item.cache["episode-index"] = index_url;
+        item.cache["prev-episode"] = prevUrl;
+        if (caches.length){
+            caches[caches.length - 1]["next-episode"] = curUrl;
+        }
+        prevUrl = curUrl;
+        htmlArr.push(`<dl class="novel_sublist2"><dd class="subtitle"><a href='${curUrl}'>${escapeHtml(displayName)}</a></dd></dl>`);
         caches.push(item.cache);
     }
     htmlArr.push("</div>");

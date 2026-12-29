@@ -14,6 +14,9 @@ document.querySelector('#app')!.innerHTML = baseHtml;
 
 const Start = async () => {
     await db.init();
+    // お気に入りを裏で先読み・未送信分を再送
+    void db.syncFavorites();
+    window.addEventListener("online", () => { void db.syncFavorites(); });
 
     const popupManager = Shared.createPopupManager(() => Features.showMenu(false));
     const { state, actions, loadNovelWrapper } = createAppContext(popupManager);

@@ -10,8 +10,8 @@
 /* 共通の「無効化」 */
 :host([is-initializing]) [data-action],
 :host([disable-index]) [data-action="index"],
-:host([disable-prev]) [data-action="prev_episode"],
-:host([disable-next]) [data-action="next_episode"] {
+:host([disable-prev_episode]) [data-action="prev_episode"],
+:host([disable-next_episode]) [data-action="next_episode"] {
   pointer-events: none;
   opacity: 0.4;
 }

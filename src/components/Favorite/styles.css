@@ -120,8 +120,10 @@ div.sticky_table {
     background: var(--stripe-color);
   }
 
-  .grid_row:hover .grid_td {
-    background-color: var(--hover-color) !important;
+  @media (hover: hover) {
+    .grid_row:hover .grid_td {
+      background-color: var(--hover-color) !important;
+    }
   }
 
   /* ---- ダミー列（右寄せ用スペーサー） ---- */
@@ -195,4 +197,96 @@ div.sticky_table {
 
 .goto {
   background-color: rgb(40, 161, 141);
+}
+
+.novel_grid .grid_row.closed > * {
+  display: none;
+}
+
+.novel_grid .grid_folder {
+  grid-row: 1 / span 5;
+  order: var(--order, 0);
+  writing-mode: vertical-rl;
+  /* 共通の button 指定（高さ固定・装飾）を打ち消す */
+  height: auto;
+  line-height: 1.4;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  width: 2.6rem;
+  margin: 0;
+  padding: 0.8em 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #212529;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.novel_grid .grid_folder.open {
+  position: sticky;
+  right: var(--header-width, 0px);
+  z-index: 9;
+}
+
+.folder_new {
+  color: #c92a2a;
+  font-size: 0.8em;
+}
+
+#folder_dialog {
+  max-width: min(20rem, 90vw);
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+
+  .folder_choices,
+  .folder_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 1rem;
+  }
+}
+
+.novel_grid .grid_folder::before {
+  content: none;
+}
+
+/* 移動ダイアログ: 移動先は白、作成は「追加」と同じ色、やめるは「閉じる」と同じ色 */
+#folder_dialog .folder_choices button {
+  background: #fff;
+  color: #212529;
+  border: 1px solid #999;
+}
+
+#folder_dialog .folder_actions button[value="new"] {
+  background: rgb(173, 150, 75);
+}
+
+#folder_dialog .folder_actions button[value="cancel"] {
+  background: rgb(38, 126, 167);
+}
+
+.novel_grid .grid_folder:hover {
+  filter: none;
+}
+
+/* 縦書き中の件数は、横に寝かせず立てて表示する */
+.grid_folder .tcy {
+  text-combine-upright: all;
+}
+
+/* 長押しでメニューを出すので、文字選択やブラウザの標準メニューを抑える */
+.novel_grid {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }

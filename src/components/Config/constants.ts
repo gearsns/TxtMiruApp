@@ -8,7 +8,7 @@ export const CHECK_SETTING_DEFINITIONS: CheckSettingDefinition[] = [
     { target: DB_FIELDS.SHOW_EPISODE_BUTTON, list: { "show-episode-true": "true", "show-episode-false": "false" }, def: "false" },
     { target: DB_FIELDS.SHOW_INDEX_BUTTON, list: { "show-index-true": "true", "show-index-false": "false" }, def: "false" },
     { target: DB_FIELDS.OVER18, list: { "over18-yes": "yes", "over18-no": "no" }, def: "no" },
-    { target: DB_FIELDS.PAGE_SCROLL_EFFECT_ANIMATION, list: { "p-s-effect-anim-yes": true, "p-s-effect-anim-no": false }, def: false },
+    { target: DB_FIELDS.PAGE_SCROLL_EFFECT_ANIMATION, list: { "p-s-effect-anim-yes": true, "p-s-effect-anim-no": false , "p-s-effect-anim-cover": "cover" }, def: false },
     { target: DB_FIELDS.PAGE_PREFETCH, list: { "prefetch-yes": true, "prefetch-no": false }, def: false }
 ];
 

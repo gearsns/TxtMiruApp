@@ -38,7 +38,8 @@ export const toHistorySettings = (currentHistoryJson: string | undefined, newEnt
 };
 
 export const createEntry = (db: Store, checkUrl: string | null, title: string) => {
-    if (!checkUrl || Shared.isOwnPage(checkUrl)) {
+    // マニュアルは読書の履歴に残さない
+    if (!checkUrl || Shared.isOwnPage(checkUrl) || checkUrl.startsWith("txtmiru://manual")) {
         return;
     }
     const _updateHistoryEntry = (fieldName: string) => {

@@ -50,12 +50,14 @@ describe('Store Class', () => {
       // ユーザーIDをセットしてAPIモードにする
       await store.setSetting({ id: DB_FIELDS.USER_ID, value: 'user-123' });
       
+      vi.mocked(Api.getFavoriteByUrl).mockResolvedValue([]);
+      vi.mocked(Api.getFavorites).mockResolvedValue([]);
       await store.addFavorite('api-name', 'api-author', 'http://api.com', 'http://api.com/1', 1, 10);
       
+      await store.syncFavorites();
       expect(Api.addFavorite).toHaveBeenCalledWith(
         expect.objectContaining({ userId: 'user-123' }),
-        'api-name', 'api-author', 'http://api.com', 'http://api.com/1', 1, 10,
-        undefined
+        'api-name', 'api-author', 'http://api.com', 'http://api.com/1', 1, 10
       );
     });
   });

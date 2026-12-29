@@ -77,3 +77,7 @@ button.delete {
 button.index {
   background-color: #17a2b8;
 }
+
+button.continue {
+  background-color: rgb(40, 161, 141);
+}

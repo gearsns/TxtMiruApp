@@ -8,6 +8,8 @@ TxtMiru Appは、小説を縦書きで読むことができるアプリです。
 
 ### 使い方
 
+画面つきの説明は[操作マニュアル](manual/manual.md)を参照してください（アプリ内では「≡」→「ヘルプ」）。
+
 1. サイト：[TxtMiru App](https://gearsns.github.io/TxtMiruApp/index.html) にアクセス
 
 2. 小説の表示

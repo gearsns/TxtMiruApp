@@ -63,8 +63,8 @@ export class Menu extends ModalBase {
 
         // 各状態をクラスの toggle で制御
         this.toggleAttribute('disable-index', disabledIndex);
-        this.toggleAttribute('disable-prev', disabledPrevEpisode);
-        this.toggleAttribute('disable-next', disabledNextEpisode);
+        this.toggleAttribute('disable-prev_episode', disabledPrevEpisode);
+        this.toggleAttribute('disable-next_episode', disabledNextEpisode);
     }
 
     public setPageUrl(title: string, url: string) {

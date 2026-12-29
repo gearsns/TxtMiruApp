@@ -13,11 +13,15 @@ const loadImg = async (file: File | Blob): Promise<string> => new Promise((resol
 
 const convertToHtml = async (array: ArrayBuffer, cache: TxtMiruItem): Promise<string> => {
     const html = await arrayBufferToUnicodeString(array);
-    if (cache.narou) {
+    if (cache.formatType === "pixiv") {
+        const { pixiv2html } = await import('../shared/pixiv');
+        return pixiv2html(html);
+    }
+    if (cache.formatType === "narou") {
         const { narou2html } = await import('../shared/narou');
         return narou2html(html);
     }
-    if (cache.aozora) {
+    if (cache.formatType === "aozora") {
         const { AozoraText2Html } = await import('../shared/aozora');
         return AozoraText2Html(html);
     }
@@ -29,6 +33,7 @@ const processedZip = async (url: string, index_url: string, txtMiru: TxtMiruDocP
     const targetCache: TxtMiruItem[] = [];
     const listItems = [`<h1 class="title">${cache.file?.name}</h1>`, `<div class="index_box">`];
 
+    let prevUrl = index_url;
     for (const item of files) {
         const itemUrl = `${index_url}/${item.name}`;
         listItems.push(`<dl class="novel_sublist2"><dd class="subtitle"><a href='${index_url.replace(/^.*\//i, "./")}/${item.name}'>${item.name}</a></dd></dl>`);
@@ -40,8 +45,14 @@ const processedZip = async (url: string, index_url: string, txtMiru: TxtMiruDocP
         };
 
         if (/\.txt$/i.test(item.name)) {
-            itemCache.narou = cache.narou;
-            itemCache.aozora = cache.aozora;
+            itemCache.formatType = cache.formatType;
+            const curUrl = itemCache.url;
+            itemCache["episode-index"] = index_url;
+            itemCache["prev-episode"] = prevUrl;
+            if (targetCache.length) {
+                targetCache[targetCache.length - 1]["next-episode"] = curUrl;
+            }
+            prevUrl = curUrl;
             targetCache.push(itemCache);
         }
         txtMiru.cache?.Set(itemCache);
@@ -79,6 +90,9 @@ export class TxtMiruCacheSite extends TxtMiruSitePlugin {
             }
         }
         const [item, doc] = parseHtml(url, normalizeUrl(url)/*urlが変更されているかもなのでIndelUrl再取得*/, `<div class="main_text">${cache.html}</div>`, "TxtMiruCache Aozora");
+        if (!item['episode-index']) item['episode-index'] = cache['episode-index'];
+        if (!item['prev-episode']) item['prev-episode'] = cache['prev-episode'];
+        if (!item['next-episode']) item['next-episode'] = cache['next-episode'];
         // イメージファイルは、blobで読んでおく
         for (const el of doc.getElementsByTagName("IMG")) {
             const cacheImg = txtMiru.cache?.Get(el.getAttribute("src") as string);
@@ -99,7 +113,7 @@ export class TxtMiruCacheSite extends TxtMiruSitePlugin {
         if (!item.title) {
             item.title = cache.file?.name ?? cache.zipEntry?.name;
         }
-        setItemEpisodeText("episode-index", normalizeUrl(url), item["top-title"] ?? "", item);
+        setItemEpisodeText("episode-index", item['episode-index'] ?? normalizeUrl(url), item["top-title"] ?? "", item);
         return item;
     };
 
