@@ -3,7 +3,12 @@ import * as Shared from '@shared'
 
 export const ValidateTextResponse = async (response: Response): Promise<string> => {
     if (response.ok) {
-        return response.text();
+        const text = await response.text();
+        // GASは取得に失敗してもHTTP 200で返すため、本文で判定する
+        if (text === "取得に失敗しました") {
+            throw new Error("サーバー側で取得に失敗しました");
+        }
+        return text;
     } else if (response.status === 404) {
         return "Not Found";
     }
@@ -42,6 +47,9 @@ export const TryFetch = async (txtMiru: TxtMiruDocParam, url: string, url_params
         } else {
             break;
         }
+        if (i === 5) {
+            break;
+        }
         for (let j = 0; j < (i + 1) * 3; j++) {
             console.log(`retry:${i} x [${j + 1}/${(i + 1) * 3}]`);
             txtMiru.updateMessage?.(`待機中 ${i}回目 [${(i + 1) * 3 - j}]`);
@@ -53,7 +61,7 @@ export const TryFetch = async (txtMiru: TxtMiruDocParam, url: string, url_params
         txtMiru.updateMessage?.(`取得中...`);
     }
     return (item instanceof Error || !item)
-        ? { url: url, html: `キャンセルされました<br><a href='${url}'>${url}</a>`, cancel: true }
+        ? { url: url, html: `取得に失敗しました<br><a href='${url}'>${url}</a>`, cancel: true }
         : item;
 }
 
@@ -63,7 +71,7 @@ export const TryFetchText = async (txtMiru: TxtMiruDocParam, url: string, url_pa
             try {
                 const resp = await fetch(reqUrl, fetchOpt);
                 const text = await ValidateTextResponse(resp);
-                return callback(text);
+                return await callback(text);
             } catch (err) {
                 return checkFetchAbortError(err, url);
             }
